@@ -1,4 +1,4 @@
-function res = myFun1(x,expr,size)
+function res = myFun1(x,expr)
     vec = symvar(expr);
     j = 1;
     for i = 1 : length(vec)
@@ -6,5 +6,5 @@ function res = myFun1(x,expr,size)
             j = j + 1;
         end
         expr = subs(expr,vec(i),x(j));
-    end
-    res = double(expr);
+    end   
+    res = double(eval(expr));

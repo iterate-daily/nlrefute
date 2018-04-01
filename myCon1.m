@@ -1,5 +1,6 @@
-function [c,ceq] = mycon(x,constraints,size)
-    ceq = []; 
+function [c,ceq] = myCon1(x,constraints)
+    ceq = [];
+    c = [];
     for i = 1 : length(constraints);
         expr = constraints(i);
         vec = symvar(expr);
@@ -10,6 +11,6 @@ function [c,ceq] = mycon(x,constraints,size)
             end
         expr = subs(expr,vec(k),x(j));
         end
-        c(i) = double(expr);
+        c(i) = double(eval(expr));
     end
 end

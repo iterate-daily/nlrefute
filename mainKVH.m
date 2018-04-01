@@ -1,4 +1,4 @@
-sz = 3;
+sz = 2;
 for i=1:sz
    syms (['x',num2str(i)]);
 end
@@ -14,6 +14,7 @@ vars = x;
 % lb-lower bound ub-upper bound 
 % sz - numbers of the variables 
 % vars - variables
-aBB(x,f,constraints,lb,ub,sz,vars)
-%get_a(x,constraints(1),lb,ub,size)
-%convexRelaxation(x,constraints,lb,ub,size)
+
+aBB(x,f,constraints,lb,ub,vars)
+%get_a(x,constraints(1),lb,ub)
+%convexRelaxation(x,constraints,lb,ub,vars)

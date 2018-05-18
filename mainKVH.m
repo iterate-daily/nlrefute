@@ -15,6 +15,6 @@ vars = x;
 % sz - numbers of the variables 
 % vars - variables
 
-aBB(x,f,constraints,lb,ub,vars)
-%get_a(x,constraints(1),lb,ub)
+%aBB(x,f,constraints,lb,ub,vars)
+get_a(x,constraints(1),lb,ub,vars)
 %convexRelaxation(x,constraints,lb,ub,vars)

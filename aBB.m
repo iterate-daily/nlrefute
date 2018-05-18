@@ -1,7 +1,11 @@
 function [res,x0] = aBB(x,f,constraints,lb,ub,vars,init)
+    f = expand(simplify(f))
+    for i = 1 : length(constraints)
+        constraints(i) = simplify(constraints(i));
+    end
     res = 'unknown';
     UBD = realmax('double');LBD = realmin('double');
-    e = 0.1;
+    e = 0.001;
     C = {};%two matrix result
     count = 1;
     maxCount = 10;
@@ -25,10 +29,12 @@ function [res,x0] = aBB(x,f,constraints,lb,ub,vars,init)
         [lb1,ub1,lb2,ub2] = splitRectangle(lb,ub);
         f_conv1 = convexRelaxation(x,f,lb1,ub1,vars);
         constraints_conv1 = convexRelaxation(x,constraints,lb1,ub1,vars);
-        [x,fval] = fmincon(@(x) myFun1(x,f_conv1),lb1,[],[],[],[],lb1,ub1,@(x) myCon1(x,constraints_conv1),options);
+        %get the initial point
+        init1 = getInitialPoint(lb1,ub1);        
+        [x,fval,exitflag] = fmincon(@(x) myFun1(x,f_conv1),init1,[],[],[],[],lb1,ub1,@(x) myCon1(x,constraints_conv1),options);
         [rows,cols] = size(C);
         cols = cols + 1;
-        if(fval - UBD <= power(10,-10))
+        if(exitflag > 0 && abs(fval - UBD) <= 0.001)
             C(1,cols) = {fval};
             C(2,cols) = {x};
             C(3,cols) = {lb1};
@@ -37,16 +43,21 @@ function [res,x0] = aBB(x,f,constraints,lb,ub,vars,init)
         end
         f_conv2 = convexRelaxation(x,f,lb2,ub2,vars);
         constraints_conv2 = convexRelaxation(x,constraints,lb2,ub2,vars);
-        [x,fval] = fmincon(@(x) myFun1(x,f_conv2),lb2,[],[],[],[],lb2,ub2,@(x) myCon1(x,constraints_conv2),options);
-        if(fval - UBD <= power(10,-10))
+        init2 = getInitialPoint(lb2,ub2); 
+        [x,fval,exitflag] = fmincon(@(x) myFun1(x,f_conv2),x0,[],[],[],[],lb2,ub2,@(x) myCon1(x,constraints_conv2),options);
+        if(exitflag > 0 && abs(fval - UBD) <= 0.001)
             C(1,cols) = {fval};
             C(2,cols) = {x};
             C(3,cols) = {lb2};
             C(4,cols) = {ub2};
         end
+        if(isempty(C))
+            res = 'unknown';
+            return;
+        end
         firstRow = cell2mat(C(1,:));
         index = find(firstRow == min(firstRow));%find the smallest LBD
-        LBD = C{1,index};
+        LBD = C{1,index}
         saveLBD(count) = LBD;
         if(LBD > 0)
             res = 'unsat';

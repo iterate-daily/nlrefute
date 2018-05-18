@@ -1,46 +1,44 @@
-variableNum = 2;
-for i=1:variableNum
-syms (['x',num2str(i)]);
-end
+%input  variableNum D func g
+
+function res = KVH(func,g,D)
+    func = sym(func);
+    g = sym(g);
+    var = symvar(func);
+    variableNum = length(var);
 x = sym('x',[variableNum,1]);
+vec_x = sym(zeros(1,variableNum));
+for i=1:variableNum
+   vec_x(i) = x(i);
+end
 
-variableCell = num2cell(x);
-variableCell = reshape(variableCell,1,variableNum);
-
-%input
-func = sym(x1^2 - x2 + 1);
-g = [x1-1,3-x1,x2,3-x1-x2];
-m = length(g); % number of constraints
-
-A = [-1,0;1,0;0,-1;1,1];
-b = [-1;3;0;3];
-%input
+%mx is the max of gi
+[A,b] = equationsToMatrix(g,x);
+A = double(A.*(-1));
+b = double(b.*(-1));
 mx = 0;
-options = optimoptions('linprog','Algorithm','interior-point-legacy');
+options = optimoptions('linprog','Algorithm','interior-point');
 for i = 1:length(g)
 [x,fval] = linprog(A(i,:),A,b,[],[],[],[],options);
     if -fval + b(i) > mx
         mx = (-fval + b(i));
     end
 end
-
 mx = ceil(mx);
 
 g = g./mx;
-g = cat(2,g,1-g);
-
-D = 2; % minimum degree
-
-comb = generate(m,D);   %all combination 
+%g = cat(2,g,1-g)
+g = reshape(g,1,length(g));
+comb = generate(length(g),D);   %all combination 
 combSize = size(comb,1);
 
-for i=1:combSize
-syms (['c',num2str(i)]);
-end
+
+vec_c = sym(zeros(1,combSize));
 c = sym('c',[combSize,1]);
+for i=1:combSize
+    vec_c(i) = c(i);
+end
 
 sym finalExpresion;
-
  for i = 1:combSize
       tmp = g.^comb(i,:);
       if i ~= 1
@@ -49,48 +47,49 @@ sym finalExpresion;
           finalExpresion = c(i)*prod(tmp);
       end
  end
- equation = (finalExpresion == func)
-
-equations = [];
-for i = 1:combSize
-    equations = cat(1,equations,subs(equation,variableCell,rand(1,variableNum)));    
-end
-% equations
-[Aeq,beq] = equationsToMatrix(equations,c);
+ 
+ equation = (finalExpresion -func);
+ equation = expand(equation);
+ equation = collect(equation,vec_x);
+ co = coeffs(equation,vec_x);
+ co = (co == 0);
+ [Aeq,beq] = equationsToMatrix(co,vec_c);
 A = -1*eye(combSize);
 b = zeros(combSize,1);
 f = ones(combSize,1);
-solution = linprog(f,A,b,double(Aeq),double(beq));
-leftExpresion = subs(finalExpresion,c,solution);
-leftExpresion = simplify(leftExpresion);
-leftExpresion = vpa(leftExpresion,2)
+[solution,fval,exitflag] = linprog(f,A,b,double(Aeq),double(beq),[],[],[],options);
+if exitflag > 0
+    res = 'unsat';
+else
+    res = 'unknown';
+end
+return
+% sparse(solution);
+%  leftExpresion = subs(finalExpresion,c,solution)
+% leftExpresion = simplify(leftExpresion);
+% vpa(leftExpresion,2);
 
-
-function [res] = generate(m,D)
-    res = zeros(1,2*m);
-    index = 0;
+function [res] = generate(m,D)  %get the combination
+    res = zeros(1,m);
+    preTotalRows = 0;
     for i = 1:D
-        currentRows = size(res,1);
-        for j = index+1:currentRows
+        beginRow = preTotalRows + 1;
+        addMatrix = [];
+        for j = beginRow:size(res,1)
             aRow = res(j,:);
-            for k = 1:2*m
+            for k = 1:m
                tmp = aRow;
                tmp(k) = tmp(k) + 1;
-               if k ~= 1 && tmp(k) > tmp(k-1)
-                   break
+               if isempty(addMatrix)
+                   addMatrix = tmp;
                else
-                   res = cat(1,res,tmp);
+                    addMatrix = cat(1,addMatrix,tmp);
                end
             end
         end
-        index = currentRows;
+        preTotalRows = size(res,1);
+        addMatrix = unique(addMatrix,'rows');
+        res = cat(1,res,addMatrix);
     end
-    rows = size(res,1);
-    res
-    for i = 1:rows
-         y = perms(res(i,:));
-         y = unique(y,'rows');
-         res = cat(1,res,y);
-    end
-    res = unique(res,'rows');
+end
 end

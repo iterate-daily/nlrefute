@@ -2,7 +2,7 @@ sz = 10;
 for i=1:sz
    syms (['x',num2str(i)]);
 end
-inputDirs = ['/path/to/Workspace/proveUnsat/parser_python/readable_back/'];
+inputDirs = ['/path/to/Workspace/proveUnsat/parser_python/readable/'];
 output = [inputDirs,'Record'];
 files = dir(inputDirs);
 fid_output = fopen(output,'w'); %clear the file
@@ -15,8 +15,7 @@ for i = 1 : length(files)
         fid_output = fopen(output,'a');
         name = [inputDirs,files(i).name]
         fid = fopen(name,'r');   
-        markConvex = str2num(fgetl(fid)); %#ok<ST2NM>
-        constraints = sym(zeros(length(markConvex),1));
+        constraints = sym([]);
         count = 1;
         while 1
             line = fgetl(fid);
@@ -26,7 +25,7 @@ for i = 1 : length(files)
             constraints(count) = line;
             count = count + 1;
         end
-        [res,isReturnRange,lb,ub,x0] = classification(constraints,markConvex);
+        [res,isReturnRange,lb,ub,x0] = classification(constraints)
         fprintf(fid_output,'%s\n',name);
         fprintf(fid_output,'%s\n',res);
         fprintf(fid_output,'%d\n',isReturnRange);

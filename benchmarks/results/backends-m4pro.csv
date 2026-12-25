@@ -1,40 +1,40 @@
 measurement,problem,boxes,engine,boxes_per_second_or_seconds
-bound,polynomial (3 variables),1,per-box,320
-bound,polynomial (3 variables),1,numpy,334
-bound,polynomial (3 variables),1,torch:cpu,87
-bound,polynomial (3 variables),16,per-box,376
-bound,polynomial (3 variables),16,numpy,4875
-bound,polynomial (3 variables),16,torch:cpu,1329
-bound,polynomial (3 variables),256,per-box,389
-bound,polynomial (3 variables),256,numpy,45590
-bound,polynomial (3 variables),256,torch:cpu,17521
-bound,polynomial (3 variables),4096,per-box,405
-bound,polynomial (3 variables),4096,numpy,105049
-bound,polynomial (3 variables),4096,torch:cpu,81135
-bound,polynomial (3 variables),16384,per-box,407
-bound,polynomial (3 variables),16384,numpy,107837
-bound,polynomial (3 variables),16384,torch:cpu,80918
-bound,transcendental (4 variables),1,per-box,956
-bound,transcendental (4 variables),1,numpy,974
-bound,transcendental (4 variables),1,torch:cpu,254
-bound,transcendental (4 variables),16,per-box,576
-bound,transcendental (4 variables),16,numpy,4606
-bound,transcendental (4 variables),16,torch:cpu,1353
-bound,transcendental (4 variables),256,per-box,502
-bound,transcendental (4 variables),256,numpy,46194
-bound,transcendental (4 variables),256,torch:cpu,17155
-bound,transcendental (4 variables),4096,per-box,504
-bound,transcendental (4 variables),4096,numpy,117084
-bound,transcendental (4 variables),4096,torch:cpu,80046
-bound,transcendental (4 variables),16384,per-box,504
-bound,transcendental (4 variables),16384,numpy,119313
-bound,transcendental (4 variables),16384,torch:cpu,83682
-search,query 756,23,per-box,0.134
-search,query 756,23,numpy,0.063
-search,query 756,23,torch:cpu,0.233
-search,query 124,871,per-box,26.178
-search,query 124,871,numpy,0.556
-search,query 124,871,torch:cpu,1.595
-search,query 344,777,per-box,25.217
-search,query 344,777,numpy,0.546
-search,query 344,777,torch:cpu,2.141
+bound,polynomial (3 variables),1,per-box,290
+bound,polynomial (3 variables),1,numpy,304
+bound,polynomial (3 variables),1,torch:cpu,85
+bound,polynomial (3 variables),16,per-box,329
+bound,polynomial (3 variables),16,numpy,4541
+bound,polynomial (3 variables),16,torch:cpu,1297
+bound,polynomial (3 variables),256,per-box,373
+bound,polynomial (3 variables),256,numpy,43726
+bound,polynomial (3 variables),256,torch:cpu,17331
+bound,polynomial (3 variables),4096,per-box,387
+bound,polynomial (3 variables),4096,numpy,102620
+bound,polynomial (3 variables),4096,torch:cpu,79878
+bound,polynomial (3 variables),16384,per-box,389
+bound,polynomial (3 variables),16384,numpy,103993
+bound,polynomial (3 variables),16384,torch:cpu,81383
+bound,transcendental (4 variables),1,per-box,897
+bound,transcendental (4 variables),1,numpy,917
+bound,transcendental (4 variables),1,torch:cpu,250
+bound,transcendental (4 variables),16,per-box,548
+bound,transcendental (4 variables),16,numpy,4375
+bound,transcendental (4 variables),16,torch:cpu,1310
+bound,transcendental (4 variables),256,per-box,493
+bound,transcendental (4 variables),256,numpy,46369
+bound,transcendental (4 variables),256,torch:cpu,17126
+bound,transcendental (4 variables),4096,per-box,498
+bound,transcendental (4 variables),4096,numpy,115134
+bound,transcendental (4 variables),4096,torch:cpu,81381
+bound,transcendental (4 variables),16384,per-box,492
+bound,transcendental (4 variables),16384,numpy,116666
+bound,transcendental (4 variables),16384,torch:cpu,81862
+search,query 756,23,per-box,0.145
+search,query 756,23,numpy,0.064
+search,query 756,23,torch:cpu,0.243
+search,query 124,871,per-box,24.875
+search,query 124,871,numpy,0.538
+search,query 124,871,torch:cpu,1.581
+search,query 344,777,per-box,22.177
+search,query 344,777,numpy,0.516
+search,query 344,777,torch:cpu,1.509

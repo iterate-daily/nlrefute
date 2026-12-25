@@ -131,29 +131,29 @@ problems:
 
 | Problem | Boxes | Per-box loop | Batched NumPy | Batched torch (CPU) |
 | --- | --- | --- | --- | --- |
-| polynomial (3 variables) | 1 | 320 | 330 | 87 |
-| polynomial (3 variables) | 16 | 380 | 4,900 | 1,300 |
-| polynomial (3 variables) | 256 | 390 | 46,000 | 18,000 |
-| polynomial (3 variables) | 4,096 | 400 | 110,000 | 81,000 |
-| polynomial (3 variables) | 16,384 | 410 | 110,000 | 81,000 |
-| transcendental (4 variables) | 1 | 960 | 970 | 250 |
-| transcendental (4 variables) | 16 | 580 | 4,600 | 1,400 |
-| transcendental (4 variables) | 256 | 500 | 46,000 | 17,000 |
-| transcendental (4 variables) | 4,096 | 500 | 120,000 | 80,000 |
-| transcendental (4 variables) | 16,384 | 500 | 120,000 | 84,000 |
+| polynomial (3 variables) | 1 | 290 | 300 | 85 |
+| polynomial (3 variables) | 16 | 330 | 4,500 | 1,300 |
+| polynomial (3 variables) | 256 | 370 | 44,000 | 17,000 |
+| polynomial (3 variables) | 4,096 | 390 | 100,000 | 80,000 |
+| polynomial (3 variables) | 16,384 | 390 | 100,000 | 81,000 |
+| transcendental (4 variables) | 1 | 900 | 920 | 250 |
+| transcendental (4 variables) | 16 | 550 | 4,400 | 1,300 |
+| transcendental (4 variables) | 256 | 490 | 46,000 | 17,000 |
+| transcendental (4 variables) | 4,096 | 500 | 120,000 | 81,000 |
+| transcendental (4 variables) | 16,384 | 490 | 120,000 | 82,000 |
 
 Seconds for the whole search (without the final re-check) on three of the 2018
 queries, 512 boxes at a time:
 
 | Query | Boxes | Per-box loop | Batched NumPy | Batched torch (CPU) |
 | --- | --- | --- | --- | --- |
-| 756 | 23 | 0.13 | 0.06 | 0.23 |
-| 124 | 871 | 26.18 | 0.56 | 1.59 |
-| 344 | 777 | 25.22 | 0.55 | 2.14 |
+| 756 | 23 | 0.14 | 0.06 | 0.24 |
+| 124 | 871 | 24.88 | 0.54 | 1.58 |
+| 344 | 777 | 22.18 | 0.52 | 1.51 |
 
 Apple M4 Pro CPU, one thread, NumPy 2.5.5, torch 2.16.0, best of 5 (kernel) or 2
-(search) runs. Other programs were running on the machine, so small differences
-mean little. The per-box loop is the same NumPy code called with one box at a time;
+(search; 4 for query 124) runs. Other programs were running on the machine, so
+small differences mean little. The per-box loop is the same NumPy code called with one box at a time;
 it shows the cost of not batching array code, not the speed of a compiled solver.
 On this CPU torch was slower than NumPy in every batched case. No GPU was measured.
 

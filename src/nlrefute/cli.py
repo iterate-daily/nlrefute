@@ -41,6 +41,9 @@ def main(argv=None) -> int:
     ap.add_argument(
         "--atan2-order", choices=("yx", "xy"), default="yx", help="argument order of atan2/arctan2 in the input"
     )
+    ap.add_argument("--backend", choices=("numpy", "torch"), default="numpy", help="arrays used by alpha-BB")
+    ap.add_argument("--device", help="torch device, e.g. cpu (default) or cuda")
+    ap.add_argument("--batch-size", type=int, default=512, help="boxes bounded at a time (default 512)")
     ap.add_argument("--certificate", action="store_true", help="print the certificate")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument("--version", action="version", version=__version__)
@@ -59,6 +62,9 @@ def main(argv=None) -> int:
             max_degree=args.max_degree,
             max_boxes=args.max_boxes,
             atan2_order=args.atan2_order,
+            backend=args.backend,
+            device=args.device,
+            batch_size=args.batch_size,
         )
     except (ParseError, ValueError, OSError) as e:
         print(f"nlrefute: {e}", file=sys.stderr)

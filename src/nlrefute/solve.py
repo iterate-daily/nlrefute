@@ -10,6 +10,7 @@ import sympy as sp
 
 from . import handelman
 from .alphabb import branch_and_bound
+from .backend import get_backend
 from .bounds import derive_box, split_bounds
 from .classify import Kind, as_poly, classify, variables_of
 from .model import Constraint, Formula, Result, to_formula
@@ -32,6 +33,9 @@ def refute(
     max_boxes=2_000_000,
     atan2_order="yx",
     seed=0,
+    backend="numpy",
+    device=None,
+    batch_size=512,
 ) -> Result:
     """Try to show that a conjunction of real constraints has no solution.
 
@@ -39,14 +43,22 @@ def refute(
     SymPy expressions (``e`` means ``e <= 0``), SymPy relationals or
     :class:`Constraint`.  ``bounds`` maps variables (or names) to ``(lo, hi)``;
     either side may be None.  See :class:`Result` for what is returned.
+
+    ``backend`` (``"numpy"`` or ``"torch"``) and ``device`` choose where the
+    alpha-BB search bounds its boxes, ``batch_size`` boxes at a time.  A finished
+    tree is always re-proved on NumPy, so ``certified`` means the same everywhere.
     """
     if method not in METHODS:
         raise ValueError(f"method must be one of {METHODS}")
+    if batch_size < 1:
+        raise ValueError("batch_size must be at least 1")
+    xp = get_backend(backend, device)
     t0 = time.monotonic()
     deadline = t0 + timeout
     limit = sys.getrecursionlimit()
     sys.setrecursionlimit(max(limit, 20_000))  # 2018 queries nest a few hundred levels
     options = dict(method=method, max_degree=max_degree, max_products=max_products, max_boxes=max_boxes, seed=seed)
+    options.update(xp=xp, batch_size=batch_size)
     results = []
     try:
         with np.errstate(all="ignore"):
@@ -111,7 +123,7 @@ def _constant_truth(c: Constraint):
     return c.expr.is_negative if c.strict else c.expr.is_nonpositive
 
 
-def _conjunction(constraints, deadline, method, max_degree, max_products, max_boxes, seed) -> Result:
+def _conjunction(constraints, deadline, method, **options) -> Result:
     live = []
     for c in constraints:
         if c.expr.free_symbols:
@@ -131,17 +143,18 @@ def _conjunction(constraints, deadline, method, max_degree, max_products, max_bo
         rename = {v: sp.Symbol(v.name, real=True) for v in variables}
         constraints = [Constraint(c.expr.xreplace(rename), c.strict) for c in constraints]
         variables = [rename[v] for v in variables]
-    return _Conjunction(constraints, variables, deadline, max_degree, max_products, max_boxes, seed).solve(method)
+    return _Conjunction(constraints, variables, deadline, **options).solve(method)
 
 
 class _Conjunction:
-    def __init__(self, constraints, variables, deadline, max_degree, max_products, max_boxes, seed):
+    def __init__(self, constraints, variables, deadline, max_degree, max_products, max_boxes, seed, xp, batch_size):
         self.constraints = constraints
         self.variables = variables
         self.deadline = deadline
         self.max_degree = max_degree
         self.max_products = max_products
         self.max_boxes = max_boxes
+        self.xp, self.batch_size = xp, batch_size
         self.kinds = [classify(c.expr) for c in constraints]
         self.polys = [as_poly(c.expr, variables) for c in constraints]
         self.stats = {"kinds": {k.value: self.kinds.count(k) for k in Kind if k in self.kinds}}
@@ -254,7 +267,15 @@ class _Conjunction:
         now = time.monotonic()
         search_until = now + 0.6 * (self.deadline - now)
         cert, witness, stats = branch_and_bound(
-            others, self.variables, lo, hi, search_until, self.max_boxes, on_point=self.search.try_point
+            others,
+            self.variables,
+            lo,
+            hi,
+            search_until,
+            self.max_boxes,
+            chunk=self.batch_size,
+            on_point=self.search.try_point,
+            xp=self.xp,
         )
         self.stats["alphabb"] = stats
         if witness is not None:

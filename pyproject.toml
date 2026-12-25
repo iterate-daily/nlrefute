@@ -19,6 +19,7 @@ dependencies = ["numpy>=1.24", "scipy>=1.10", "sympy>=1.12"]
 dynamic = ["version"]
 
 [project.optional-dependencies]
+torch = ["torch>=2.1"]
 dev = ["pytest>=7", "z3-solver>=4.12", "ruff>=0.6"]
 
 [project.scripts]
@@ -35,6 +36,7 @@ include = ["src", "tests", "README.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["benchmarks", "tests"]
 
 [tool.ruff]
 line-length = 120

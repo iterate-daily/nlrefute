@@ -1,19 +1,23 @@
 """Vectorised interval arithmetic with outward rounding.
 
-An interval is a pair ``(lo, hi)`` of float64 arrays.  The basic operations are
-rounded outward by at most one ulp, which is rigorous because IEEE-754 requires
-``+ - * / sqrt`` to be correctly rounded.  Elementary functions come in two
-versions: a fast one (NumPy, widened by a few ulps, used while searching) and a
-rigorous one (mpmath at 80 bits, then rounded outward, used when a certificate
-is checked).
+An interval is a pair ``(lo, hi)`` of float64 arrays of one backend (NumPy or
+PyTorch, see backend.py).  The basic operations are rounded outward by at most
+one ulp, which is rigorous because IEEE-754 requires ``+ - * / sqrt`` to be
+correctly rounded.  Elementary functions come in two versions: a fast one (from
+the backend, widened by a few ulps, used while searching) and a rigorous one
+(mpmath at 80 bits on the CPU, then rounded outward, used when a certificate is
+checked).
 """
 
 from __future__ import annotations
 
 from fractions import Fraction
+from functools import reduce
 
 import mpmath
 import numpy as np
+
+from .backend import namespace
 
 INF = np.inf
 _mp = mpmath.MPContext()
@@ -21,11 +25,11 @@ _mp.prec = 80
 
 
 def down(x):
-    return np.nextafter(x, -INF)
+    return namespace(x).down(x)
 
 
 def up(x):
-    return np.nextafter(x, INF)
+    return namespace(x).up(x)
 
 
 def fraction_down(q: Fraction) -> float:
@@ -52,7 +56,8 @@ def _sum(a, b, direction):
 def add(a, b):
     lo, lo_ok = _sum(a[0], b[0], -1.0)
     hi, hi_ok = _sum(a[1], b[1], 1.0)
-    return np.where(lo_ok, lo, down(lo)), np.where(hi_ok, hi, up(hi))
+    xp = namespace(lo)
+    return xp.where(lo_ok, lo, xp.down(lo)), xp.where(hi_ok, hi, xp.up(hi))
 
 
 def neg(a):
@@ -64,31 +69,18 @@ def sub(a, b):
 
 
 def mul(a, b):
-    p = _products(a, b)
-    lo = np.minimum(np.minimum(p[0], p[1]), np.minimum(p[2], p[3]))
-    hi = np.maximum(np.maximum(p[0], p[1]), np.maximum(p[2], p[3]))
-    # Zero is kept exact: _products never lets a non-zero product round to 0.
-    return np.where(lo == 0, 0.0, down(lo)), np.where(hi == 0, 0.0, up(hi))
-
-
-_TINY = np.finfo(float).tiny
-
-
-def _products(a, b):
-    """The four end point products, with 0 * inf = 0 and underflow moved away from 0."""
-    out = []
-    for x in a:
-        for y in b:
-            try:
-                with np.errstate(under="raise", invalid="raise", over="ignore"):
-                    p = x * y
-            except FloatingPointError:
-                with np.errstate(all="ignore"):
-                    p = x * y
-                zero = (x == 0) | (y == 0)
-                p = np.where(zero, 0.0, np.where(p == 0, np.sign(x) * np.sign(y) * _TINY, p))
-            out.append(p)
-    return out
+    xp = namespace(b[0])
+    (a0, a1), (b0, b1) = a, b
+    p = xp.products(a, b)
+    lo = xp.minimum(xp.minimum(p[0], p[1]), xp.minimum(p[2], p[3]))
+    hi = xp.maximum(xp.maximum(p[0], p[1]), xp.maximum(p[2], p[3]))
+    # Keep an exact zero.  If some product is negative and yet the minimum is
+    # zero, that product underflowed, and the zero must be rounded outward too.
+    negative = ((a0 < 0) & (b1 > 0)) | ((a1 > 0) & (b0 < 0))
+    positive = ((a1 > 0) & (b1 > 0)) | ((a0 < 0) & (b0 < 0))
+    lo = xp.where((lo == 0) & ~negative, 0.0, xp.down(lo))
+    hi = xp.where((hi == 0) & ~positive, 0.0, xp.up(hi))
+    return lo, hi
 
 
 def scale(c, a):
@@ -97,14 +89,16 @@ def scale(c, a):
         return a
     if c == -1:
         return neg(a)
-    return mul((np.float64(c), np.float64(c)), a)
+    c = namespace(a[0]).constant(c)
+    return mul((c, c), a)
 
 
 def sqr(a):
-    lo, hi = np.abs(a[0]), np.abs(a[1])
-    small = np.where((a[0] <= 0) & (a[1] >= 0), 0.0, np.minimum(lo, hi))
-    big = np.maximum(lo, hi)
-    return np.maximum(down(small * small), 0.0), np.where(big == 0, 0.0, up(big * big))
+    xp = namespace(a[0])
+    lo, hi = xp.abs(a[0]), xp.abs(a[1])
+    small = xp.where((a[0] <= 0) & (a[1] >= 0), 0.0, xp.minimum(lo, hi))
+    big = xp.maximum(lo, hi)
+    return xp.maximum(xp.down(small * small), 0.0), xp.where(big == 0, 0.0, xp.up(big * big))
 
 
 def ipow(a, k: int):
@@ -126,61 +120,62 @@ def ipow(a, k: int):
 
 def recip(a):
     """1/a; the whole line as soon as 0 is in a (division by zero never prunes)."""
+    xp = namespace(a[0])
     bad = (a[0] <= 0) & (a[1] >= 0)
+    # Array / array: torch may turn a division by a plain number into a product
+    # with its rounded reciprocal, which is not correctly rounded.
+    one = xp.ones_like(a[0])
     with np.errstate(divide="ignore", invalid="ignore"):
-        lo, hi = down(1.0 / a[1]), up(1.0 / a[0])
-    return np.where(bad, -INF, lo), np.where(bad, INF, hi)
+        lo, hi = xp.down(one / a[1]), xp.up(one / a[0])
+    return xp.where(bad, -INF, lo), xp.where(bad, INF, hi)
 
 
 def sqrt(a):
     """Square root on the part of ``a`` that lies in [0, inf)."""
-    lo = np.sqrt(np.maximum(a[0], 0.0))
-    hi = np.sqrt(np.maximum(a[1], 0.0))
-    return np.maximum(down(lo), 0.0), np.where(hi == 0, 0.0, up(hi))
+    xp = namespace(a[0])
+    lo = xp.sqrt(xp.maximum(a[0], 0.0))
+    hi = xp.sqrt(xp.maximum(a[1], 0.0))
+    return xp.maximum(xp.down(lo), 0.0), xp.where(hi == 0, 0.0, xp.up(hi))
 
 
 def _apply(name, x, rigorous):
     """Enclosure (lo, hi) of an elementary function at every point of x."""
-    x = np.asarray(x, dtype=float)
+    xp = namespace(x)
     if not rigorous:
-        with np.errstate(all="ignore"):
-            v = _NUMPY[name](x)
-        pad = 8 * np.spacing(np.abs(v))
-        pad = np.where(np.isfinite(pad), pad, 0.0)
-        return v - pad, v + pad
+        return _pad(xp, xp.elementary(name, x))
+    x = xp.to_numpy(x)
     flat, inverse = np.unique(x.ravel(), return_inverse=True)
     f = getattr(_mp, name)
     values = np.array([_mp_value(f, name, float(t)) for t in flat])
-    v = values[inverse].reshape(x.shape)
-    return down(v), up(v)
+    v = xp.asarray(values[inverse].reshape(x.shape))
+    return xp.down(v), xp.up(v)
+
+
+def _pad(xp, v):
+    """Widen v by 8 ulps on both sides."""
+    with np.errstate(invalid="ignore"):
+        size = xp.abs(v)
+        pad = 8 * (xp.up(size) - size)
+        pad = xp.where(xp.isfinite(pad), pad, 0.0)
+        return v - pad, v + pad
 
 
 def _mp_value(f, name, t):
-    if name == "exp" and t > 709.7:
+    if name == "exp" and t > 709.79:  # above log(max float)
         return INF
     if name == "log" and t <= 0:
         return -INF
     return float(f(_mp.mpf(t)))
 
 
-_NUMPY = {
-    "exp": np.exp,
-    "log": np.log,
-    "atan": np.arctan,
-    "asin": np.arcsin,
-    "acos": np.arccos,
-    "sin": np.sin,
-    "cos": np.cos,
-}
-
-
 def exp(a, rigorous):
-    lo = np.maximum(_apply("exp", a[0], rigorous)[0], 0.0)
+    lo = namespace(a[0]).maximum(_apply("exp", a[0], rigorous)[0], 0.0)
     return lo, _apply("exp", a[1], rigorous)[1]
 
 
 def log(a, rigorous):
-    x0, x1 = np.maximum(a[0], 0.0), np.maximum(a[1], 0.0)
+    xp = namespace(a[0])
+    x0, x1 = xp.maximum(a[0], 0.0), xp.maximum(a[1], 0.0)
     return _apply("log", x0, rigorous)[0], _apply("log", x1, rigorous)[1]
 
 
@@ -189,28 +184,31 @@ def atan(a, rigorous):
 
 
 def asin(a, rigorous):
-    x0, x1 = np.clip(a[0], -1, 1), np.clip(a[1], -1, 1)
+    xp = namespace(a[0])
+    x0, x1 = xp.clip(a[0], -1, 1), xp.clip(a[1], -1, 1)
     return _apply("asin", x0, rigorous)[0], _apply("asin", x1, rigorous)[1]
 
 
 def acos(a, rigorous):
-    x0, x1 = np.clip(a[0], -1, 1), np.clip(a[1], -1, 1)
+    xp = namespace(a[0])
+    x0, x1 = xp.clip(a[0], -1, 1), xp.clip(a[1], -1, 1)
     return _apply("acos", x1, rigorous)[0], _apply("acos", x0, rigorous)[1]
 
 
 def _trig(name, a, rigorous, max_at):
-    wide = ~(np.isfinite(a[0]) & np.isfinite(a[1])) | (np.maximum(-a[0], a[1]) > 1e6)
-    x0, x1 = np.where(wide, 0.0, a[0]), np.where(wide, 0.0, a[1])
+    xp = namespace(a[0])
+    wide = ~(xp.isfinite(a[0]) & xp.isfinite(a[1])) | (xp.maximum(-a[0], a[1]) > 1e6)
+    x0, x1 = xp.where(wide, 0.0, a[0]), xp.where(wide, 0.0, a[1])
     l0, h0 = _apply(name, x0, rigorous)
     l1, h1 = _apply(name, x1, rigorous)
 
     def contains(offset):
         # Is offset + 2*pi*k inside?  Over-approximated: a false "yes" only widens.
         eps = 1e-9
-        return np.floor((x1 - offset) / (2 * np.pi) + eps) >= np.ceil((x0 - offset) / (2 * np.pi) - eps)
+        return xp.floor((x1 - offset) / (2 * np.pi) + eps) >= xp.ceil((x0 - offset) / (2 * np.pi) - eps)
 
-    hi = np.where(wide | contains(max_at), 1.0, np.minimum(np.maximum(h0, h1), 1.0))
-    lo = np.where(wide | contains(max_at + np.pi), -1.0, np.maximum(np.minimum(l0, l1), -1.0))
+    hi = xp.where(wide | contains(max_at), 1.0, xp.minimum(xp.maximum(h0, h1), 1.0))
+    lo = xp.where(wide | contains(max_at + np.pi), -1.0, xp.maximum(xp.minimum(l0, l1), -1.0))
     return lo, hi
 
 
@@ -223,14 +221,14 @@ def cos(a, rigorous):
 
 
 def _atan2_point(y, x, rigorous):
-    y, x = np.broadcast_arrays(np.asarray(y) + 0.0, np.asarray(x) + 0.0)
+    xp = namespace(y)
+    y, x = xp.broadcast_arrays(y + 0.0, x + 0.0)
     if not rigorous:
-        v = np.arctan2(y, x)
-        pad = 8 * np.spacing(np.abs(v))
-        return v - pad, v + pad
+        return _pad(xp, xp.elementary("atan2", y, x))
+    y, x = xp.to_numpy(y), xp.to_numpy(x)
     v = np.array([float(_mp.atan2(p, q)) for p, q in zip(y.ravel().tolist(), x.ravel().tolist())])
-    v = v.reshape(y.shape)
-    return down(v), up(v)
+    v = xp.asarray(v.reshape(y.shape))
+    return xp.down(v), xp.up(v)
 
 
 def atan2_cut(y, x):
@@ -240,10 +238,11 @@ def atan2_cut(y, x):
 
 def atan2(y, x, rigorous):
     # Away from the cut the angle of a rectangle is extremal at a corner.
-    wide = atan2_cut(y, x) | ~np.isfinite(y[0] + y[1] + x[0] + x[1])
+    xp = namespace(y[0])
+    wide = atan2_cut(y, x) | ~xp.isfinite(y[0] + y[1] + x[0] + x[1])
     origin = (y[0] <= 0) & (y[1] >= 0) & (x[0] <= 0) & (x[1] >= 0)
     wide = wide | origin
-    ends = [_atan2_point(np.where(wide, 1.0, p), np.where(wide, 1.0, q), rigorous) for p in y for q in x]
-    lo = np.minimum.reduce([e[0] for e in ends])
-    hi = np.maximum.reduce([e[1] for e in ends])
-    return np.where(wide, -3.1415926535897936, lo), np.where(wide, 3.1415926535897936, hi)
+    ends = [_atan2_point(xp.where(wide, 1.0, p), xp.where(wide, 1.0, q), rigorous) for p in y for q in x]
+    lo = reduce(xp.minimum, [e[0] for e in ends])
+    hi = reduce(xp.maximum, [e[1] for e in ends])
+    return xp.where(wide, -3.1415926535897936, lo), xp.where(wide, 3.1415926535897936, hi)

@@ -2,7 +2,8 @@
 
 The constraint expressions are compiled once to a flat tape in which equal
 subexpressions are shared.  Evaluating the tape on a batch of boxes propagates
-second-order jets, so no symbolic Hessian is ever built.
+second-order jets, so no symbolic Hessian is ever built.  The arrays may belong
+to any backend; the result belongs to the same one.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import numpy as np
 import sympy as sp
 
 from . import interval as iv
+from .backend import NUMPY, namespace
 
 INF = np.inf
 
@@ -38,7 +40,12 @@ class Tape:
     def __init__(self, exprs, variables):
         self.variables = list(variables)
         self.n = len(self.variables)
-        self.iu, self.ju = np.triu_indices(self.n)
+        iu, ju = np.triu_indices(self.n)
+        full = np.zeros((self.n, self.n), dtype=int)
+        full[iu, ju] = full[ju, iu] = np.arange(len(iu))
+        # Rows and columns of the packed upper triangle, the packed positions of
+        # the diagonal and of each matrix entry.
+        self._layout = {NUMPY: (iu, ju, np.diag(full).copy(), full)}
         self.ops: list[tuple] = []
         self._memo: dict = {}
         index = {v: i for i, v in enumerate(self.variables)}
@@ -129,6 +136,11 @@ class Tape:
             return node if k > 0 else self._emit(e, "recip", [node])
         return self._visit(sp.exp(p * sp.log(base), evaluate=False), index)
 
+    def _indices(self, xp):
+        if xp not in self._layout:
+            self._layout[xp] = tuple(xp.index(k) for k in self._layout[NUMPY])
+        return self._layout[xp]
+
     def eval(self, lo, hi, order=2, rigorous=False):
         """Evaluate on N boxes given by (N, n) arrays.
 
@@ -139,42 +151,43 @@ class Tape:
         """
         count = lo.shape[0]
         slots: list = [None] * len(self.ops)
+        xp = namespace(lo)
         with np.errstate(all="ignore"):
             for k, (op, args, data) in enumerate(self.ops):
-                slots[k] = self._step(op, [slots[a] for a in args], data, lo, hi, order, rigorous, count)
+                slots[k] = self._step(op, [slots[a] for a in args], data, lo, hi, order, rigorous, xp)
                 for a in self._free[k]:
                     slots[a] = None
-        return [self._unpack(slots[r], count, order) for r in self.roots]
+        return [self._unpack(slots[r], count, order, xp) for r in self.roots]
 
-    def _unpack(self, jet, count, order):
+    def _unpack(self, jet, count, order, xp):
         v, g, h, undefined = jet
         n = self.n
         if order >= 1 and g is None:
-            g = np.zeros((count, n)), np.zeros((count, n))
+            g = xp.zeros((count, n)), xp.zeros((count, n))
         if order >= 2:
             if h is None:
-                h = np.zeros((count, n, n)), np.zeros((count, n, n))
+                h = xp.zeros((count, n, n)), xp.zeros((count, n, n))
             else:
-                full = np.zeros((n, n), dtype=int)
-                full[self.iu, self.ju] = full[self.ju, self.iu] = np.arange(len(self.iu))
+                full = self._indices(xp)[3]
                 h = h[0][:, full], h[1][:, full]
         return v, g, h, undefined
 
-    def _step(self, op, args, data, lo, hi, order, rigorous, count):
+    def _step(self, op, args, data, lo, hi, order, rigorous, xp):
         """One tape instruction.
 
         During propagation a gradient or Hessian of None means "identically
         zero", and Hessians hold only the upper triangle, as (N, n(n+1)/2).
         """
+        count = lo.shape[0]
         if op == "const":
-            return (np.full(count, data[0]), np.full(count, data[1])), None, None, np.zeros(count, bool)
+            return (xp.full(count, data[0]), xp.full(count, data[1])), None, None, xp.zeros(count, bool)
         if op == "var":
             g = None
             if order >= 1:
-                unit = np.zeros((count, self.n))
+                unit = xp.zeros((count, self.n))
                 unit[:, data] = 1.0
                 g = unit, unit
-            return (lo[:, data], hi[:, data]), g, None, np.zeros(count, bool)
+            return (lo[:, data], hi[:, data]), g, None, xp.zeros(count, bool)
         if op == "neg":
             v, g, h, u = args[0]
             return iv.neg(v), g and iv.neg(g), h and iv.neg(h), u
@@ -196,7 +209,7 @@ class Tape:
         """Upper triangle of g f' + f g'."""
         if g is None or f is None:
             return None
-        i, j = self.iu, self.ju
+        i, j, _, _ = self._indices(namespace(g[0]))
         one = iv.mul((g[0][:, i], g[1][:, i]), (f[0][:, j], f[1][:, j]))
         two = iv.mul((g[0][:, j], g[1][:, j]), (f[0][:, i], f[1][:, i]))
         return iv.add(one, two)
@@ -205,9 +218,9 @@ class Tape:
         """Upper triangle of g g', with the diagonal evaluated as a square."""
         if g is None:
             return None
-        i, j = self.iu, self.ju
+        i, j, diagonal, _ = self._indices(namespace(g[0]))
         lo, hi = iv.mul((g[0][:, i], g[1][:, i]), (g[0][:, j], g[1][:, j]))
-        lo[:, i == j], hi[:, i == j] = iv.sqr(g)
+        lo[:, diagonal], hi[:, diagonal] = iv.sqr(g)
         return lo, hi
 
     def _mul(self, a, b, order):
@@ -262,11 +275,13 @@ def _times(s, a):
 
 
 def _entire(mask, a):
-    return np.where(mask, -INF, a[0]), np.where(mask, INF, a[1])
+    xp = namespace(a[0])
+    return xp.where(mask, -INF, a[0]), xp.where(mask, INF, a[1])
 
 
 def _const(c, like):
-    return np.full_like(like, c), np.full_like(like, c)
+    xp = namespace(like)
+    return xp.full_like(like, c), xp.full_like(like, c)
 
 
 def _scalar(op, x, k, order, rigorous):
@@ -276,7 +291,8 @@ def _scalar(op, x, k, order, rigorous):
     A derivative is the whole line wherever the function is undefined or not
     differentiable somewhere in x, which disables the alpha-BB bound there.
     """
-    never = np.zeros(x[0].shape, bool)
+    xp = namespace(x[0])
+    never = xp.zeros(x[0].shape, bool)
     d1 = d2 = None
     if op == "ipow":
         v = iv.ipow(x, k)
@@ -334,9 +350,9 @@ def _scalar(op, x, k, order, rigorous):
             d1, d2 = _entire(bad, d1), _entire(bad, d2)
     elif op == "abs":
         pos, minus = x[0] >= 0, x[1] <= 0
-        lo = np.where(pos, x[0], np.where(minus, -x[1], 0.0))
-        v = lo, np.maximum(np.abs(x[0]), np.abs(x[1]))
-        d1 = np.where(pos & ~minus, 1.0, -1.0), np.where(minus & ~pos, -1.0, 1.0)
+        lo = xp.where(pos, x[0], xp.where(minus, -x[1], 0.0))
+        v = lo, xp.maximum(xp.abs(x[0]), xp.abs(x[1]))
+        d1 = xp.where(pos & ~minus, 1.0, -1.0), xp.where(minus & ~pos, -1.0, 1.0)
         d2 = _entire(~(pos | minus), _const(0.0, x[0]))
     else:  # pragma: no cover
         raise AssertionError(op)

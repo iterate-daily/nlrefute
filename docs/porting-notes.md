@@ -40,6 +40,7 @@ described from reading the code; it was not executed for this port.
 * Convex problems other than quadratic ones have no separate branch.
 * Variables may have any name. MATLAB identifies them by the digit in `x1..x9`.
 * `or` may occur anywhere, not only in the last constraint.
+* Boxes are bounded in batches, on NumPy or PyTorch, not one at a time.
 * Results are returned or printed, not appended to a fixed file.
 
 ## Not ported

@@ -94,7 +94,43 @@ Otherwise it is bisected and the children are examined, level by level.
 points and weights of the leaves. `BoxCertificate.verify()` derives the root box
 from the constraints again, replays the splits, and re-proves every leaf. It
 shares the interval code with the search, but takes elementary functions from
-mpmath at 80 bits (rounded outward) where the search uses NumPy.
+mpmath at 80 bits (rounded outward) where the search uses NumPy or torch.
+
+### Backends
+
+The interval code, the jets and the box tests are written once, against the array
+functions listed in `backend.py`, and run on NumPy arrays or float64 torch tensors.
+Boxes and certificates are kept in NumPy arrays; each batch is copied to the
+device, bounded, and the outcome copied back.
+
+No rounding mode is ever changed. A result of `+ - * / sqrt` is rounded to nearest,
+so the neighbouring float in the outward direction is a bound. This needs
+correctly rounded float64 operations that keep subnormal numbers:
+
+| | NumPy | torch, CPU | torch, CUDA |
+| --- | --- | --- | --- |
+| `+ - * / sqrt` | IEEE-754 | IEEE-754 | IEEE-754 according to NVIDIA's documentation; not tested by the author |
+| next float | `nextafter` | integer step on the bit pattern | same as on the CPU |
+| elementary functions, search | NumPy, widened by 8 ulps | torch, widened by 8 ulps | same as on the CPU |
+| elementary functions, rigorous check | mpmath | mpmath (values copied to the CPU) | same as on the CPU |
+
+Details that matter for torch:
+
+* Reciprocals are computed as array / array. For a division by a plain number torch
+  may multiply by the rounded reciprocal, which is not correctly rounded.
+* Operations run one by one. `torch.compile` is not used, because fusing a product
+  and a sum into one rounding would break the exact error term used in additions.
+* `get_backend` compares these operations bit by bit with NumPy on a few thousand
+  numbers and refuses the device if they differ. This is a safeguard, not a proof.
+
+The 8 ulp margin is an assumption about the maths library, not a guarantee. The
+search therefore proves nothing by itself, on any backend. `refute` reports
+`certified` only after `BoxCertificate.verify()` has re-proved every leaf on NumPy
+and mpmath; otherwise the answer is `numeric`. `verify(backend="torch")` performs
+the rigorous check on torch instead. On the CPU its bounds are tested to be
+bitwise equal to those of NumPy. `refute` does not use it.
+
+### Root box
 
 **Bounds.** The root box comes from single-variable linear constraints and from
 isolating terms `a x_i^k` in the others. Without a finite box only the

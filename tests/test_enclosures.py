@@ -27,12 +27,13 @@ EXPRS = [
 
 @pytest.mark.parametrize("rigorous", [False, True])
 @pytest.mark.parametrize("expr", EXPRS, ids=str)
-def test_jets_enclose(expr, rigorous):
+def test_jets_enclose(expr, rigorous, xp):
     rng = np.random.default_rng(1)
     v = (x, y)
     lo = rng.uniform(-2, 1.5, (6, 2))
     hi = lo + rng.choice([0, 1e-3, 0.5], (6, 1))
-    value, grad, hess, undefined = Tape([expr], v).eval(lo, hi, 2, rigorous)[0]
+    value, grad, hess, undefined = Tape([expr], v).eval(xp.asarray(lo), xp.asarray(hi), 2, rigorous)[0]
+    value, grad, hess = (tuple(map(xp.to_numpy, pair)) for pair in (value, grad, hess))
     assert not undefined.any()
     parts = [(expr, value, ())]
     parts += [(sp.diff(expr, a), grad, (i,)) for i, a in enumerate(v)]

@@ -196,14 +196,15 @@ roots and `arctan2`. The queries are not included in this repository.
 
 | Limit per query | Engine | unsat certified | unsat numeric | sat certified | undecided |
 | --- | --- | --- | --- | --- | --- |
-| 30 s | nlrefute | 18 | 16 | 7 | 9 |
+| 30 s | nlrefute | 21 | 15 | 7 | 7 |
 | 30 s | z3 5.5.0 | 0 | 0 | 0 | 50 |
-| 120 s | nlrefute | 35 | 7 | 7 | 1 |
+| 120 s | nlrefute | 39 | 3 | 7 | 1 |
 | 120 s | z3 5.5.0 | 0 | 0 | 0 | 50 |
 
-Apple M4 Pro, 7 queries at a time, one thread each. With the 120 s limit the
-median time of a certified answer was 20 s. Numeric answers are those whose
-rigorous re-check did not finish within the limit.
+Apple M4 Pro, NumPy backend, 7 queries at a time, one thread each. With the 120 s
+limit the median time of a certified answer was 22 s. Numeric answers are those
+whose rigorous re-check did not finish within the limit. Queries that finish close
+to the limit can change column from run to run, depending on the load of the machine.
 
 How to read this:
 
@@ -215,7 +216,7 @@ How to read this:
   were not measured.
 * `arctan2(a, b)` is read as `atan2(y=a, x=b)`, as in 2018. With the arguments
   swapped, as in Flyspeck, the seven `sat` answers disappear: at 120 s nlrefute
-  gives 36 certified and 6 numeric `unsat`, and 8 undecided.
+  gives 39 certified and 3 numeric `unsat`, and 8 undecided.
 
 Per-query results are in [benchmarks/results](benchmarks/results), produced by
 [benchmarks/run_queries.py](benchmarks/run_queries.py).

@@ -1,201 +1,201 @@
 query,engine,status,confidence,method,note,seconds
-0,nlrefute-yx,unknown,none,,boxes=[345087],72.57
-0,nlrefute-xy,unknown,none,,boxes=[347135],72.62
-0,z3-raw,error,,,"b'(error ""line 20 column 71: unknown constant ^ (Real Real) "")\n'",0.08
-0,z3-uf,unknown,,,timeout,120.98
-49,nlrefute-yx,unsat,numeric,alphabb,boxes=[69381],120.81
-49,nlrefute-xy,unsat,numeric,alphabb,boxes=[68725],121.12
-49,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.09
-49,z3-uf,unknown,,,timeout,120.11
-56,nlrefute-yx,unsat,certified,alphabb,boxes=[959],2.7
-56,nlrefute-xy,unsat,certified,alphabb,boxes=[807],2.31
-56,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.06
-56,z3-uf,unknown,,,timeout,120.35
-58,nlrefute-yx,unsat,certified,alphabb,boxes=[20083],56.36
-58,nlrefute-xy,unsat,certified,alphabb,boxes=[19779],51.11
-58,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.08
-58,z3-uf,unknown,,,timeout,120.78
-60,nlrefute-yx,unsat,certified,alphabb,boxes=[6089],12.41
-60,nlrefute-xy,unsat,certified,alphabb,boxes=[5611],10.05
-60,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.06
-60,z3-uf,unknown,,,timeout,120.78
-77,nlrefute-yx,unsat,numeric,alphabb,boxes=[141647],123.33
-77,nlrefute-xy,unsat,numeric,alphabb,boxes=[142385],123.32
-77,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.06
-77,z3-uf,unknown,,,timeout,123.67
-79,nlrefute-yx,unsat,numeric,alphabb,boxes=[60731],124.3
-79,nlrefute-xy,unsat,numeric,alphabb,boxes=[58259],124.95
-79,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.23
-79,z3-uf,unknown,,,timeout,121.5
-83,nlrefute-yx,unsat,certified,alphabb,boxes=[51231],121.41
-83,nlrefute-xy,unsat,certified,alphabb,boxes=[47999],97.21
-83,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.2
-83,z3-uf,unknown,,,timeout,121.27
-85,nlrefute-yx,unsat,numeric,alphabb,boxes=[84923],123.06
-85,nlrefute-xy,unsat,numeric,alphabb,boxes=[84829],123.28
-85,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.19
-85,z3-uf,unknown,,,timeout,121.9
-110,nlrefute-yx,unsat,certified,alphabb,boxes=[30885],66.02
-110,nlrefute-xy,unsat,certified,alphabb,boxes=[25429],47.64
-110,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.06
-110,z3-uf,unknown,,,timeout,121.1
-113,nlrefute-yx,unsat,certified,alphabb,boxes=[31575],62.98
-113,nlrefute-xy,unsat,certified,alphabb,boxes=[27061],50.79
-113,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.09
-113,z3-uf,unknown,,,timeout,120.16
-115,nlrefute-yx,unsat,certified,alphabb,boxes=[11761],26.72
-115,nlrefute-xy,unsat,certified,alphabb,boxes=[10815],20.48
+0,nlrefute-yx,unknown,none,,boxes=[1032445],72.4
+0,nlrefute-xy,unknown,none,,boxes=[1036541],72.4
+0,z3-raw,error,,,"b'(error ""line 20 column 71: unknown constant ^ (Real Real) "")\n'",0.05
+0,z3-uf,unknown,,,timeout,120.24
+49,nlrefute-yx,unsat,certified,alphabb,boxes=[69381],96.54
+49,nlrefute-xy,unsat,certified,alphabb,boxes=[68725],84.0
+49,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.05
+49,z3-uf,unknown,,,timeout,120.13
+56,nlrefute-yx,unsat,certified,alphabb,boxes=[959],2.25
+56,nlrefute-xy,unsat,certified,alphabb,boxes=[807],1.87
+56,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.05
+56,z3-uf,unknown,,,timeout,120.69
+58,nlrefute-yx,unsat,certified,alphabb,boxes=[20083],28.8
+58,nlrefute-xy,unsat,certified,alphabb,boxes=[19779],24.94
+58,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.05
+58,z3-uf,unknown,,,timeout,120.13
+60,nlrefute-yx,unsat,certified,alphabb,boxes=[6089],9.3
+60,nlrefute-xy,unsat,certified,alphabb,boxes=[5611],7.82
+60,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.05
+60,z3-uf,unknown,,,timeout,120.18
+77,nlrefute-yx,unsat,numeric,alphabb,boxes=[141655],121.4
+77,nlrefute-xy,unsat,numeric,alphabb,boxes=[142387],120.9
+77,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.07
+77,z3-uf,unknown,,,timeout,121.83
+79,nlrefute-yx,unsat,certified,alphabb,boxes=[60731],86.01
+79,nlrefute-xy,unsat,certified,alphabb,boxes=[58259],72.36
+79,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.07
+79,z3-uf,unknown,,,timeout,121.35
+83,nlrefute-yx,unsat,certified,alphabb,boxes=[51231],73.06
+83,nlrefute-xy,unsat,certified,alphabb,boxes=[47999],60.32
+83,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.07
+83,z3-uf,unknown,,,timeout,121.6
+85,nlrefute-yx,unsat,certified,alphabb,boxes=[84923],117.35
+85,nlrefute-xy,unsat,certified,alphabb,boxes=[84829],102.34
+85,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.07
+85,z3-uf,unknown,,,timeout,121.71
+110,nlrefute-yx,unsat,certified,alphabb,boxes=[30885],43.14
+110,nlrefute-xy,unsat,certified,alphabb,boxes=[25429],31.83
+110,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.07
+110,z3-uf,unknown,,,timeout,121.61
+113,nlrefute-yx,unsat,certified,alphabb,boxes=[31575],44.19
+113,nlrefute-xy,unsat,certified,alphabb,boxes=[27061],33.65
+113,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.05
+113,z3-uf,unknown,,,timeout,120.14
+115,nlrefute-yx,unsat,certified,alphabb,boxes=[11761],17.3
+115,nlrefute-xy,unsat,certified,alphabb,boxes=[10815],14.16
 115,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.05
-115,z3-uf,unknown,,,timeout,120.18
-118,nlrefute-yx,unsat,certified,alphabb,boxes=[21951],38.51
-118,nlrefute-xy,unsat,certified,alphabb,boxes=[17643],25.07
+115,z3-uf,unknown,,,timeout,120.17
+118,nlrefute-yx,unsat,certified,alphabb,boxes=[21951],31.19
+118,nlrefute-xy,unsat,certified,alphabb,boxes=[17643],22.4
 118,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.05
-118,z3-uf,unknown,,,timeout,121.42
-124,nlrefute-yx,unsat,certified,alphabb,boxes=[871],2.0
-124,nlrefute-xy,unsat,certified,alphabb,boxes=[637],1.69
+118,z3-uf,unknown,,,timeout,121.3
+124,nlrefute-yx,unsat,certified,alphabb,boxes=[871],2.17
+124,nlrefute-xy,unsat,certified,alphabb,boxes=[637],1.62
 124,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.05
-124,z3-uf,unknown,,,timeout,121.24
-133,nlrefute-yx,unsat,certified,alphabb,boxes=[44649],63.37
-133,nlrefute-xy,unsat,certified,alphabb,boxes=[43921],54.39
+124,z3-uf,unknown,,,timeout,120.96
+133,nlrefute-yx,unsat,certified,alphabb,boxes=[44649],62.77
+133,nlrefute-xy,unsat,certified,alphabb,boxes=[43921],54.21
 133,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.07
-133,z3-uf,unknown,,,timeout,120.12
-135,nlrefute-yx,unsat,certified,alphabb,boxes=[15009],21.18
-135,nlrefute-xy,unsat,certified,alphabb,boxes=[14743],17.82
+133,z3-uf,unknown,,,timeout,120.09
+135,nlrefute-yx,unsat,certified,alphabb,boxes=[15009],22.11
+135,nlrefute-xy,unsat,certified,alphabb,boxes=[14743],18.83
 135,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.05
-135,z3-uf,unknown,,,timeout,121.42
-139,nlrefute-yx,unsat,certified,alphabb,boxes=[4677],7.38
-139,nlrefute-xy,unsat,certified,alphabb,boxes=[4509],6.22
-139,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.07
-139,z3-uf,unknown,,,timeout,120.26
-179,nlrefute-yx,unsat,certified,alphabb,boxes=[29097],42.4
-179,nlrefute-xy,unsat,certified,alphabb,boxes=[27119],34.22
-179,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.07
-179,z3-uf,unknown,,,timeout,120.15
-185,nlrefute-yx,unsat,numeric,alphabb,boxes=[74817],120.72
-185,nlrefute-xy,unsat,certified,alphabb,boxes=[74175],105.73
+135,z3-uf,unknown,,,timeout,120.69
+139,nlrefute-yx,unsat,certified,alphabb,boxes=[4677],7.48
+139,nlrefute-xy,unsat,certified,alphabb,boxes=[4509],6.45
+139,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.05
+139,z3-uf,unknown,,,timeout,120.1
+179,nlrefute-yx,unsat,certified,alphabb,boxes=[29097],44.27
+179,nlrefute-xy,unsat,certified,alphabb,boxes=[27119],36.31
+179,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.06
+179,z3-uf,unknown,,,timeout,120.09
+185,nlrefute-yx,unsat,certified,alphabb,boxes=[74819],112.28
+185,nlrefute-xy,unsat,certified,alphabb,boxes=[74173],99.21
 185,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.05
-185,z3-uf,unknown,,,timeout,120.8
-193,nlrefute-yx,unsat,numeric,alphabb,boxes=[107979],120.65
-193,nlrefute-xy,unsat,numeric,alphabb,boxes=[94769],120.96
-193,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.09
-193,z3-uf,unknown,,,timeout,120.22
-208,nlrefute-yx,unsat,certified,alphabb,boxes=[19811],39.79
-208,nlrefute-xy,unsat,certified,alphabb,boxes=[19501],33.96
-208,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.09
-208,z3-uf,unknown,,,timeout,120.41
-209,nlrefute-yx,unsat,certified,alphabb,boxes=[13907],26.92
-209,nlrefute-xy,unsat,certified,alphabb,boxes=[14023],22.01
-209,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.06
-209,z3-uf,unknown,,,timeout,120.33
-212,nlrefute-yx,unsat,numeric,alphabb,boxes=[110743],120.58
-212,nlrefute-xy,unsat,numeric,alphabb,boxes=[106077],120.8
-212,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.08
-212,z3-uf,unknown,,,timeout,120.52
-213,nlrefute-yx,unsat,certified,alphabb,boxes=[43865],76.52
-213,nlrefute-xy,unsat,certified,alphabb,boxes=[41681],68.21
+185,z3-uf,unknown,,,timeout,120.15
+193,nlrefute-yx,unsat,numeric,alphabb,boxes=[107979],120.87
+193,nlrefute-xy,unsat,numeric,alphabb,boxes=[94769],121.1
+193,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.05
+193,z3-uf,unknown,,,timeout,120.31
+208,nlrefute-yx,unsat,certified,alphabb,boxes=[19811],31.25
+208,nlrefute-xy,unsat,certified,alphabb,boxes=[19501],26.4
+208,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.05
+208,z3-uf,unknown,,,timeout,120.26
+209,nlrefute-yx,unsat,certified,alphabb,boxes=[13907],22.62
+209,nlrefute-xy,unsat,certified,alphabb,boxes=[14023],19.56
+209,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.05
+209,z3-uf,unknown,,,timeout,120.21
+212,nlrefute-yx,unsat,numeric,alphabb,boxes=[110743],121.44
+212,nlrefute-xy,unsat,numeric,alphabb,boxes=[106077],120.5
+212,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.05
+212,z3-uf,unknown,,,timeout,120.21
+213,nlrefute-yx,unsat,certified,alphabb,boxes=[43865],70.59
+213,nlrefute-xy,unsat,certified,alphabb,boxes=[41681],58.02
 213,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.07
-213,z3-uf,unknown,,,timeout,121.11
-223,nlrefute-yx,unsat,certified,alphabb,boxes=[12215],33.31
-223,nlrefute-xy,unsat,certified,alphabb,boxes=[12019],29.48
-223,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.07
-223,z3-uf,unknown,,,timeout,120.61
-251,nlrefute-yx,sat,certified,search,boxes=[None],1.47
-251,nlrefute-xy,unknown,none,,boxes=[147633],74.31
-251,z3-raw,error,,,"b'(error ""line 20 column 305: unknown constant ^ (Real Real) "")\n'",0.07
-251,z3-uf,unknown,,,timeout,121.9
-302,nlrefute-yx,unsat,certified,alphabb,boxes=[27739],65.15
-302,nlrefute-xy,unsat,certified,alphabb,boxes=[27719],58.95
-302,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.11
-302,z3-uf,unknown,,,timeout,120.2
-303,nlrefute-yx,unsat,certified,alphabb,boxes=[27793],71.12
-303,nlrefute-xy,unsat,certified,alphabb,boxes=[27719],63.13
-303,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.22
-303,z3-uf,unknown,,,timeout,120.23
-305,nlrefute-yx,unsat,certified,alphabb,boxes=[20355],53.65
-305,nlrefute-xy,unsat,certified,alphabb,boxes=[20355],34.17
-305,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.15
-305,z3-uf,unknown,,,timeout,120.26
-315,nlrefute-yx,unsat,certified,alphabb,boxes=[4729],9.96
-315,nlrefute-xy,unsat,certified,alphabb,boxes=[4649],6.95
-315,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.06
-315,z3-uf,unknown,,,timeout,120.23
-344,nlrefute-yx,unsat,certified,alphabb,boxes=[777],2.17
-344,nlrefute-xy,unsat,certified,alphabb,boxes=[749],2.06
-344,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.06
-344,z3-uf,unknown,,,timeout,122.37
-346,nlrefute-yx,unsat,certified,alphabb,boxes=[18525],29.46
-346,nlrefute-xy,unsat,certified,alphabb,boxes=[18039],25.04
-346,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.05
-346,z3-uf,unknown,,,timeout,121.66
-348,nlrefute-yx,unsat,certified,alphabb,boxes=[5887],10.5
-348,nlrefute-xy,unsat,certified,alphabb,boxes=[5673],8.99
+213,z3-uf,unknown,,,timeout,120.53
+223,nlrefute-yx,unsat,certified,alphabb,boxes=[12215],19.46
+223,nlrefute-xy,unsat,certified,alphabb,boxes=[12019],16.64
+223,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.05
+223,z3-uf,unknown,,,timeout,120.86
+251,nlrefute-yx,sat,certified,search,boxes=[None],0.49
+251,nlrefute-xy,unknown,none,,boxes=[220337],72.48
+251,z3-raw,error,,,"b'(error ""line 20 column 305: unknown constant ^ (Real Real) "")\n'",0.05
+251,z3-uf,unknown,,,timeout,122.45
+302,nlrefute-yx,unsat,certified,alphabb,boxes=[27739],39.17
+302,nlrefute-xy,unsat,certified,alphabb,boxes=[27719],34.71
+302,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.05
+302,z3-uf,unknown,,,timeout,120.12
+303,nlrefute-yx,unsat,certified,alphabb,boxes=[27793],42.73
+303,nlrefute-xy,unsat,certified,alphabb,boxes=[27719],38.3
+303,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.07
+303,z3-uf,unknown,,,timeout,120.1
+305,nlrefute-yx,unsat,certified,alphabb,boxes=[20355],65.97
+305,nlrefute-xy,unsat,certified,alphabb,boxes=[20355],61.93
+305,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.05
+305,z3-uf,unknown,,,timeout,120.11
+315,nlrefute-yx,unsat,certified,alphabb,boxes=[4729],18.2
+315,nlrefute-xy,unsat,certified,alphabb,boxes=[4649],14.81
+315,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.07
+315,z3-uf,unknown,,,timeout,122.52
+344,nlrefute-yx,unsat,certified,alphabb,boxes=[777],2.48
+344,nlrefute-xy,unsat,certified,alphabb,boxes=[749],2.05
+344,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.07
+344,z3-uf,unknown,,,timeout,129.71
+346,nlrefute-yx,unsat,certified,alphabb,boxes=[18525],27.46
+346,nlrefute-xy,unsat,certified,alphabb,boxes=[18039],23.72
+346,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.06
+346,z3-uf,unknown,,,timeout,129.17
+348,nlrefute-yx,unsat,certified,alphabb,boxes=[5887],9.07
+348,nlrefute-xy,unsat,certified,alphabb,boxes=[5673],8.02
 348,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.05
-348,z3-uf,unknown,,,timeout,121.3
-362,nlrefute-yx,unsat,certified,alphabb,boxes=[30945],44.52
-362,nlrefute-xy,unsat,certified,alphabb,boxes=[27477],35.52
-362,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.08
-362,z3-uf,unknown,,,timeout,122.43
-366,nlrefute-yx,unsat,certified,alphabb,boxes=[11095],19.36
-366,nlrefute-xy,unsat,certified,alphabb,boxes=[10187],15.56
-366,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.07
-366,z3-uf,unknown,,,timeout,120.29
-368,nlrefute-yx,unsat,certified,alphabb,boxes=[1627],5.72
-368,nlrefute-xy,unsat,certified,alphabb,boxes=[1341],5.04
-368,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.09
-368,z3-uf,unknown,,,timeout,122.57
-372,nlrefute-yx,unsat,certified,alphabb,boxes=[7739],15.63
-372,nlrefute-xy,unsat,certified,alphabb,boxes=[6641],12.55
-372,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.08
-372,z3-uf,unknown,,,timeout,123.01
-376,nlrefute-yx,unsat,certified,alphabb,boxes=[871],2.31
-376,nlrefute-xy,unsat,certified,alphabb,boxes=[645],1.69
+348,z3-uf,unknown,,,timeout,121.19
+362,nlrefute-yx,unsat,certified,alphabb,boxes=[30945],49.05
+362,nlrefute-xy,unsat,certified,alphabb,boxes=[27477],38.44
+362,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.07
+362,z3-uf,unknown,,,timeout,120.73
+366,nlrefute-yx,unsat,certified,alphabb,boxes=[11095],16.4
+366,nlrefute-xy,unsat,certified,alphabb,boxes=[10187],13.38
+366,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.06
+366,z3-uf,unknown,,,timeout,120.14
+368,nlrefute-yx,unsat,certified,alphabb,boxes=[1627],25.13
+368,nlrefute-xy,unsat,certified,alphabb,boxes=[1341],17.26
+368,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.37
+368,z3-uf,unknown,,,timeout,121.17
+372,nlrefute-yx,unsat,certified,alphabb,boxes=[7739],21.35
+372,nlrefute-xy,unsat,certified,alphabb,boxes=[6641],17.19
+372,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.22
+372,z3-uf,unknown,,,timeout,121.15
+376,nlrefute-yx,unsat,certified,alphabb,boxes=[871],2.3
+376,nlrefute-xy,unsat,certified,alphabb,boxes=[645],1.7
 376,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.05
-376,z3-uf,unknown,,,timeout,121.33
-379,nlrefute-yx,unsat,certified,alphabb,boxes=[19963],29.64
-379,nlrefute-xy,unsat,certified,alphabb,boxes=[19777],24.49
-379,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.06
-379,z3-uf,unknown,,,timeout,121.66
-380,nlrefute-yx,unsat,certified,alphabb,boxes=[6661],10.78
-380,nlrefute-xy,unsat,certified,alphabb,boxes=[6609],9.63
-380,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.1
-380,z3-uf,unknown,,,timeout,121.2
-382,nlrefute-yx,unsat,certified,alphabb,boxes=[10133],14.34
-382,nlrefute-xy,unsat,certified,alphabb,boxes=[9753],14.58
-382,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.08
-382,z3-uf,unknown,,,timeout,120.29
-445,nlrefute-yx,unsat,certified,alphabb,boxes=[58995],96.24
-445,nlrefute-xy,unsat,certified,alphabb,boxes=[55759],78.83
-445,z3-raw,error,,,"b'(error ""line 20 column 305: unknown constant ^ (Real Real) "")\n'",0.09
-445,z3-uf,unknown,,,timeout,121.11
-446,nlrefute-yx,unsat,certified,alphabb,boxes=[43687],68.58
-446,nlrefute-xy,unsat,certified,alphabb,boxes=[40505],56.36
-446,z3-raw,error,,,"b'(error ""line 20 column 305: unknown constant ^ (Real Real) "")\n'",0.08
-446,z3-uf,unknown,,,timeout,120.29
-474,nlrefute-yx,sat,certified,search,boxes=[None],0.78
-474,nlrefute-xy,unknown,none,,boxes=[166565],72.92
-474,z3-raw,error,,,"b'(error ""line 20 column 305: unknown constant ^ (Real Real) "")\n'",0.07
-474,z3-uf,unknown,,,timeout,121.74
-475,nlrefute-yx,sat,certified,search,boxes=[None],0.63
-475,nlrefute-xy,unknown,none,,boxes=[152229],72.75
-475,z3-raw,error,,,"b'(error ""line 20 column 305: unknown constant ^ (Real Real) "")\n'",0.15
-475,z3-uf,unknown,,,timeout,120.91
-481,nlrefute-yx,sat,certified,search,boxes=[None],2.81
-481,nlrefute-xy,unknown,none,,boxes=[74251],73.81
-481,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.12
-481,z3-uf,unknown,,,timeout,120.16
-485,nlrefute-yx,sat,certified,search,boxes=[None],2.23
-485,nlrefute-xy,unknown,none,,boxes=[46319],73.37
-485,z3-raw,error,,,"b'(error ""line 20 column 41: unknown constant ^ (Real Real) "")\n'",0.08
-485,z3-uf,unknown,,,timeout,120.14
-756,nlrefute-yx,unsat,certified,alphabb,boxes=[23],2.32
-756,nlrefute-xy,unsat,certified,alphabb,boxes=[23],1.9
-756,z3-raw,error,,,"b'(error ""line 20 column 31: unknown constant ^ (Real Real) "")\n'",0.08
-756,z3-uf,unknown,,,timeout,120.28
-761,nlrefute-yx,sat,certified,search,boxes=[None],3.35
-761,nlrefute-xy,unknown,none,,boxes=[24063],74.99
-761,z3-raw,error,,,"b'(error ""line 29 column 102: unknown constant ^ (Real Real) "")\n'",0.23
-761,z3-uf,unknown,,,timeout,120.28
-878,nlrefute-yx,sat,certified,search,boxes=[None],0.79
-878,nlrefute-xy,unknown,none,,boxes=[112747],72.83
-878,z3-raw,error,,,"b'(error ""line 20 column 141: unknown constant ^ (Real Real) "")\n'",0.06
-878,z3-uf,unknown,,,timeout,120.6
+376,z3-uf,unknown,,,timeout,120.91
+379,nlrefute-yx,unsat,certified,alphabb,boxes=[19963],28.92
+379,nlrefute-xy,unsat,certified,alphabb,boxes=[19777],25.04
+379,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.07
+379,z3-uf,unknown,,,timeout,121.62
+380,nlrefute-yx,unsat,certified,alphabb,boxes=[6661],10.25
+380,nlrefute-xy,unsat,certified,alphabb,boxes=[6609],8.87
+380,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.05
+380,z3-uf,unknown,,,timeout,121.13
+382,nlrefute-yx,unsat,certified,alphabb,boxes=[10133],14.41
+382,nlrefute-xy,unsat,certified,alphabb,boxes=[9753],12.84
+382,z3-raw,error,,,"b'(error ""line 20 column 287: unknown constant ^ (Real Real) "")\n'",0.07
+382,z3-uf,unknown,,,timeout,120.15
+445,nlrefute-yx,unsat,certified,alphabb,boxes=[58995],80.84
+445,nlrefute-xy,unsat,certified,alphabb,boxes=[55759],68.72
+445,z3-raw,error,,,"b'(error ""line 20 column 305: unknown constant ^ (Real Real) "")\n'",0.05
+445,z3-uf,unknown,,,timeout,120.81
+446,nlrefute-yx,unsat,certified,alphabb,boxes=[43687],61.13
+446,nlrefute-xy,unsat,certified,alphabb,boxes=[40505],50.23
+446,z3-raw,error,,,"b'(error ""line 20 column 305: unknown constant ^ (Real Real) "")\n'",0.05
+446,z3-uf,unknown,,,timeout,120.1
+474,nlrefute-yx,sat,certified,search,boxes=[None],0.49
+474,nlrefute-xy,unknown,none,,boxes=[230925],72.54
+474,z3-raw,error,,,"b'(error ""line 20 column 305: unknown constant ^ (Real Real) "")\n'",0.05
+474,z3-uf,unknown,,,timeout,120.43
+475,nlrefute-yx,sat,certified,search,boxes=[None],0.48
+475,nlrefute-xy,unknown,none,,boxes=[227561],72.54
+475,z3-raw,error,,,"b'(error ""line 20 column 305: unknown constant ^ (Real Real) "")\n'",0.05
+475,z3-uf,unknown,,,timeout,120.29
+481,nlrefute-yx,sat,certified,search,boxes=[None],0.52
+481,nlrefute-xy,unknown,none,,boxes=[114699],72.43
+481,z3-raw,error,,,"b'(error ""line 20 column 351: unknown constant ^ (Real Real) "")\n'",0.07
+481,z3-uf,unknown,,,timeout,120.08
+485,nlrefute-yx,sat,certified,search,boxes=[None],0.66
+485,nlrefute-xy,unknown,none,,boxes=[92603],72.55
+485,z3-raw,error,,,"b'(error ""line 20 column 41: unknown constant ^ (Real Real) "")\n'",0.05
+485,z3-uf,unknown,,,timeout,120.09
+756,nlrefute-yx,unsat,certified,alphabb,boxes=[23],0.49
+756,nlrefute-xy,unsat,certified,alphabb,boxes=[23],0.48
+756,z3-raw,error,,,"b'(error ""line 20 column 31: unknown constant ^ (Real Real) "")\n'",0.05
+756,z3-uf,unknown,,,timeout,120.25
+761,nlrefute-yx,sat,certified,search,boxes=[None],0.85
+761,nlrefute-xy,unknown,none,,boxes=[42495],72.6
+761,z3-raw,error,,,"b'(error ""line 29 column 102: unknown constant ^ (Real Real) "")\n'",0.07
+761,z3-uf,unknown,,,timeout,120.08
+878,nlrefute-yx,sat,certified,search,boxes=[None],0.61
+878,nlrefute-xy,unknown,none,,boxes=[172139],72.59
+878,z3-raw,error,,,"b'(error ""line 20 column 141: unknown constant ^ (Real Real) "")\n'",0.05
+878,z3-uf,unknown,,,timeout,120.2

@@ -22,6 +22,9 @@
 
 - Square root bounds are proved by squaring them, because the square root of torch
   is not correctly rounded on x86 (Intel MKL).
+- The benchmark on the 2018 queries was measured again after these fixes. No answer
+  changed between `sat` and `unsat`; a few queries near the time limit changed
+  between certified, numeric and undecided.
 
 ## 0.1.0
 

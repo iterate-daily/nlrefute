@@ -123,6 +123,38 @@ formally verified checker.
 * Sums of squares are not implemented.
 * Integer, rounding and array operations are not supported.
 
+## Benchmark
+
+50 SMT-LIB queries on which a solver had timed out in 2018. They look like
+Flyspeck inequalities: 6 to 9 bounded variables, polynomials of high degree,
+roots and `arctan2`. The queries are not included in this repository.
+
+| Limit per query | Engine | unsat certified | unsat numeric | sat certified | undecided |
+| --- | --- | --- | --- | --- | --- |
+| 30 s | nlrefute | 18 | 16 | 7 | 9 |
+| 30 s | z3 5.5.0 | 0 | 0 | 0 | 50 |
+| 120 s | nlrefute | 35 | 7 | 7 | 1 |
+| 120 s | z3 5.5.0 | 0 | 0 | 0 | 50 |
+
+Apple M4 Pro, 7 queries at a time, one thread each. With the 120 s limit the
+median time of a certified answer was 20 s. Numeric answers are those whose
+rigorous re-check did not finish within the limit.
+
+How to read this:
+
+* z3 rejects the original files, because they use `^` under `QF_NRA` and the
+  non-standard functions `arctan2` and `arccos`. It was given the files without
+  the `set-logic` line and with both functions uninterpreted, a weaker problem.
+  48 of the 50 queries contain `arctan2`, which z3 does not support, so this is
+  not a like-for-like comparison. Solvers built for such functions, such as dReal,
+  were not measured.
+* `arctan2(a, b)` is read as `atan2(y=a, x=b)`, as in 2018. With the arguments
+  swapped, as in Flyspeck, the seven `sat` answers disappear: at 120 s nlrefute
+  gives 36 certified and 6 numeric `unsat`, and 8 undecided.
+
+Per-query results are in [benchmarks/results](benchmarks/results), produced by
+[benchmarks/run_queries.py](benchmarks/run_queries.py).
+
 ## Background
 
 This began as graduate research in 2017-2018 on helping an SMT solver conclude

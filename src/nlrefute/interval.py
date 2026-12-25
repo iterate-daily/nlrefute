@@ -2,8 +2,8 @@
 
 An interval is a pair ``(lo, hi)`` of float64 arrays of one backend (NumPy or
 PyTorch, see backend.py).  The basic operations are rounded outward by at most
-one ulp, which is rigorous because IEEE-754 requires ``+ - * / sqrt`` to be
-correctly rounded.  Elementary functions come in two versions: a fast one (from
+one ulp, which is rigorous because IEEE-754 requires ``+ - * /`` to be correctly
+rounded.  Elementary functions come in two versions: a fast one (from
 the backend, widened by a few ulps, used while searching) and a rigorous one
 (mpmath at 80 bits on the CPU, then rounded outward, used when a certificate is
 checked).
@@ -131,11 +131,19 @@ def recip(a):
 
 
 def sqrt(a):
-    """Square root on the part of ``a`` that lies in [0, inf)."""
+    """Square root on the part of ``a`` that lies in [0, inf).
+
+    The library function only proposes the bounds; squaring them proves them.
+    torch on x86 uses MKL, whose square root is not correctly rounded.
+    """
     xp = namespace(a[0])
-    lo = xp.sqrt(xp.maximum(a[0], 0.0))
-    hi = xp.sqrt(xp.maximum(a[1], 0.0))
-    return xp.maximum(xp.down(lo), 0.0), xp.where(hi == 0, 0.0, xp.up(hi))
+    x0, x1 = xp.maximum(a[0], 0.0), xp.maximum(a[1], 0.0)
+    lo = xp.sqrt(x0) * (1 - 2.0**-50)
+    hi = xp.sqrt(x1) * (1 + 2.0**-50)
+    with np.errstate(over="ignore"):
+        lo = xp.where((lo > 0) & (xp.up(lo * lo) <= x0), lo, 0.0)
+        hi = xp.where((hi > 0) & (xp.down(hi * hi) >= x1), hi, xp.maximum(x1, 1.0))
+    return lo, xp.where(x1 == 0, 0.0, hi)
 
 
 def _apply(name, x, rigorous):

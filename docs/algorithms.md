@@ -103,19 +103,24 @@ functions listed in `backend.py`, and run on NumPy arrays or float64 torch tenso
 Boxes and certificates are kept in NumPy arrays; each batch is copied to the
 device, bounded, and the outcome copied back.
 
-No rounding mode is ever changed. A result of `+ - * / sqrt` is rounded to nearest,
+No rounding mode is ever changed. A result of `+ - * /` is rounded to nearest,
 so the neighbouring float in the outward direction is a bound. This needs
 correctly rounded float64 operations that keep subnormal numbers:
 
 | | NumPy | torch, CPU | torch, CUDA |
 | --- | --- | --- | --- |
-| `+ - * / sqrt` | IEEE-754 | IEEE-754 | IEEE-754 according to NVIDIA's documentation; not tested by the author |
+| `+ - * /` | IEEE-754 | IEEE-754 | IEEE-754 according to NVIDIA's documentation; not tested by the author |
+| `sqrt` | bound proved by squaring | same | same |
 | next float | `nextafter` | integer step on the bit pattern | same as on the CPU |
 | elementary functions, search | NumPy, widened by 8 ulps | torch, widened by 8 ulps | same as on the CPU |
 | elementary functions, rigorous check | mpmath | mpmath (values copied to the CPU) | same as on the CPU |
 
 Details that matter for torch:
 
+* The square root of torch is not correctly rounded on x86, where it comes from
+  Intel MKL. The library value is therefore only a proposal: it is widened by a few
+  ulps and accepted as a bound if its square, rounded outward, confirms it.
+  Otherwise a trivial bound is used.
 * Reciprocals are computed as array / array. For a division by a plain number torch
   may multiply by the rounded reciprocal, which is not correctly rounded.
 * Operations run one by one. `torch.compile` is not used, because fusing a product
@@ -128,7 +133,7 @@ search therefore proves nothing by itself, on any backend. `refute` reports
 `certified` only after `BoxCertificate.verify()` has re-proved every leaf on NumPy
 and mpmath; otherwise the answer is `numeric`. `verify(backend="torch")` performs
 the rigorous check on torch instead. On the CPU its bounds are tested to be
-bitwise equal to those of NumPy. `refute` does not use it.
+bitwise equal to those of NumPy, except for the last bits of square roots. `refute` does not use it.
 
 ### Root box
 

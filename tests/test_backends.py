@@ -3,6 +3,7 @@
 import subprocess
 import sys
 import time
+from fractions import Fraction
 
 import mpmath
 import numpy as np
@@ -46,14 +47,20 @@ def jets(tape, lo, hi, xp, rigorous):
 
 
 def test_rigorous_bounds_are_bitwise_equal(other):
-    tape, (lo, hi) = Tape(EXPRS, (x, y)), boxes(200)
+    # Square roots (also inside asin) may differ in the last bits; see the next tests.
+    exprs = [
+        e for e in EXPRS if not e.has(sp.asin) and not any(p.exp.is_Rational and p.exp.q == 2 for p in e.atoms(sp.Pow))
+    ]
+    assert len(exprs) >= 8
+    tape, (lo, hi) = Tape(exprs, (x, y)), boxes(200)
     for a, b in zip(jets(tape, lo, hi, NUMPY, True), jets(tape, lo, hi, other, True)):
         np.testing.assert_array_equal(a, b)
 
 
-def test_fast_bounds_match(other):
+@pytest.mark.parametrize("rigorous", [False, True])
+def test_bounds_match(other, rigorous):
     tape, (lo, hi) = Tape(EXPRS, (x, y)), boxes(200)
-    for a, b in zip(jets(tape, lo, hi, NUMPY, False), jets(tape, lo, hi, other, False)):
+    for a, b in zip(jets(tape, lo, hi, NUMPY, rigorous), jets(tape, lo, hi, other, rigorous)):
         np.testing.assert_allclose(a, b, rtol=1e-11, atol=1e-11)
 
 
@@ -150,6 +157,21 @@ def test_underflowing_products_are_enclosed(xp):
     assert product((0, 1), (0, np.inf)) == (0, np.inf)
 
 
+@pytest.mark.parametrize("error", [0.0, 2.0**-52, -(2.0**-52), 1e-7, -1e-7])
+def test_square_root_is_enclosed_even_if_the_library_is_inaccurate(xp, error, monkeypatch):
+    exact = xp.sqrt
+    monkeypatch.setattr(xp, "sqrt", lambda v: exact(v) * (1 + error))
+    special = [0.0, 5e-324, 1e-310, 1.0, 4.0, 1.7976931348623157e308]
+    v = np.concatenate([special, 2.0 ** np.random.default_rng(0).uniform(-900, 900, 500)])
+    lo, hi = (xp.to_numpy(b) for b in iv.sqrt((xp.asarray(v), xp.asarray(v))))
+    for a, t, b in zip(lo, v, hi):
+        assert Fraction(a) ** 2 <= Fraction(t) <= Fraction(b) ** 2
+    if abs(error) < 1e-15:
+        assert np.all((hi - lo)[3:] <= 1e-14 * hi[3:])
+    lo, hi = iv.sqrt((xp.asarray([-1.0]), xp.asarray([np.inf])))
+    assert (float(lo[0]), float(hi[0])) == (0, np.inf)
+
+
 def test_exp_near_overflow_is_enclosed(xp):
     for t in (709.5, 709.71, 709.78, 709.79, 800.0):
         lo, hi = iv.exp((xp.asarray([t]), xp.asarray([t])), True)
@@ -186,8 +208,8 @@ def test_wrong_arithmetic_is_detected():
     torch = pytest.importorskip("torch")
     sloppy = TorchBackend(torch, torch.device("cpu"))
     check_arithmetic(sloppy)
-    sloppy.sqrt = lambda v: torch.sqrt(v.float()).double()
-    with pytest.raises(BackendError, match="square root"):
+    sloppy.up = lambda v: v
+    with pytest.raises(BackendError, match="rounding up"):
         check_arithmetic(sloppy)
     torch.set_flush_denormal(True)
     try:

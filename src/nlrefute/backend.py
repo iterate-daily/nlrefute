@@ -6,7 +6,7 @@ and on PyTorch tensors on any device that has float64.
 
 Two things must hold on every backend, since the enclosures depend on them:
 
-* ``+ - * / sqrt`` on float64 are correctly rounded to nearest and keep
+* ``+ - * /`` on float64 are correctly rounded to nearest and keep
   subnormal numbers.  This is IEEE-754 behaviour; no rounding mode is changed.
 * ``up`` and ``down`` step to the neighbouring float.
 
@@ -264,7 +264,6 @@ def check_arithmetic(xp, count=4099):
             "subtraction": (s - t, a - b),
             "multiplication": (s * t, a * b),
             "division": (s / t, a / b),
-            "square root": (xp.sqrt(xp.abs(s)), np.sqrt(np.abs(a))),
             "subnormal multiplication": (s * small * small, a * tiny * tiny),
             "subnormal addition": (small * small + small * small, tiny * tiny + tiny * tiny),
             "rounding up": (xp.up(s), np.nextafter(a, np.inf)),

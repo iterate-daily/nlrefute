@@ -18,6 +18,11 @@
 - Soundness: the rigorous lower bound of `exp(t)` was too large for `t` between
   709.7 and 709.79, just below overflow.
 
+### Changed
+
+- Square root bounds are proved by squaring them, because the square root of torch
+  is not correctly rounded on x86 (Intel MKL).
+
 ## 0.1.0
 
 - Python port of the 2018 MATLAB prototype: linear, convex quadratic,

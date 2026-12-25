@@ -49,6 +49,12 @@ Python 3.10 or later; depends on NumPy, SciPy and SymPy.
 pip install git+https://github.com/iterate-daily/nlrefute
 ```
 
+PyTorch is optional and only needed for the `torch` backend:
+
+```sh
+pip install "nlrefute[torch] @ git+https://github.com/iterate-daily/nlrefute"
+```
+
 ## Example
 
 Can the truncated Taylor series of `sqrt(1 + x)` reach 1.5 on `[0, 1]`?
@@ -93,6 +99,65 @@ Text input is a list of constraints separated by commas, semicolons or newlines.
 A bare expression `e` means `e <= 0`. `and`, `or`, `not` and the usual functions
 are understood, and so are the `FLOAT_a` names of the original tool. Files in a
 subset of SMT-LIB 2 are detected automatically. See `nlrefute --help` for options.
+
+## Backends
+
+alpha-BB bounds many boxes at once. The same code runs on NumPy arrays (default)
+and on PyTorch tensors:
+
+```python
+refute(constraints, backend="torch", device="cuda")  # device defaults to "cpu"
+```
+
+```sh
+nlrefute query.smt2 --backend torch --device cuda --batch-size 8192
+```
+
+* **CUDA has not been tested.** `device="cuda"` uses the same code path as the
+  torch CPU backend, which is tested in CI. The author had no GPU, so it has never
+  been run or benchmarked on GPU hardware.
+* Only float64 is used. A device without it, such as Apple's `mps`, is refused, and
+  so is one whose basic arithmetic differs from NumPy's in a short self-test.
+* The backend is used for the search only. The final re-check always runs on NumPy
+  and mpmath on the CPU, so `certified` does not depend on torch or a GPU.
+* The other methods (linear, convex, Handelman) do not use the backend.
+
+[docs/algorithms.md](docs/algorithms.md#backends) explains how rounding is handled.
+
+### Batch benchmark
+
+Boxes bounded per second by the search kernel, on random boxes of two synthetic
+problems:
+
+| Problem | Boxes | Per-box loop | Batched NumPy | Batched torch (CPU) |
+| --- | --- | --- | --- | --- |
+| polynomial (3 variables) | 1 | 320 | 330 | 87 |
+| polynomial (3 variables) | 16 | 380 | 4,900 | 1,300 |
+| polynomial (3 variables) | 256 | 390 | 46,000 | 18,000 |
+| polynomial (3 variables) | 4,096 | 400 | 110,000 | 81,000 |
+| polynomial (3 variables) | 16,384 | 410 | 110,000 | 81,000 |
+| transcendental (4 variables) | 1 | 960 | 970 | 250 |
+| transcendental (4 variables) | 16 | 580 | 4,600 | 1,400 |
+| transcendental (4 variables) | 256 | 500 | 46,000 | 17,000 |
+| transcendental (4 variables) | 4,096 | 500 | 120,000 | 80,000 |
+| transcendental (4 variables) | 16,384 | 500 | 120,000 | 84,000 |
+
+Seconds for the whole search (without the final re-check) on three of the 2018
+queries, 512 boxes at a time:
+
+| Query | Boxes | Per-box loop | Batched NumPy | Batched torch (CPU) |
+| --- | --- | --- | --- | --- |
+| 756 | 23 | 0.13 | 0.06 | 0.23 |
+| 124 | 871 | 26.18 | 0.56 | 1.59 |
+| 344 | 777 | 25.22 | 0.55 | 2.14 |
+
+Apple M4 Pro CPU, one thread, NumPy 2.5.5, torch 2.16.0, best of 5 (kernel) or 2
+(search) runs. Other programs were running on the machine, so small differences
+mean little. The per-box loop is the same NumPy code called with one box at a time;
+it shows the cost of not batching array code, not the speed of a compiled solver.
+On this CPU torch was slower than NumPy in every batched case. No GPU was measured.
+
+The numbers come from [benchmarks/backends.py](benchmarks/backends.py).
 
 ## Soundness
 
